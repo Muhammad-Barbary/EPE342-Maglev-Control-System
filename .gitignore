@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.slxc
+slprj/
+media/
+sync_work/
+preview_frames/
+audio_processed/
+.DS_Store
+Thumbs.db

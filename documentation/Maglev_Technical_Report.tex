@@ -1,0 +1,867 @@
+\documentclass[11pt,a4paper]{article}
+
+% ================= CORE PACKAGES (ALL VERIFIED INSTALLED) =================
+\usepackage[top=2.3cm, bottom=2.2cm, left=2.0cm, right=2.0cm, headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,positioning,shapes.geometric}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% ================= COLOR PALETTE =================
+\definecolor{magNavy}{RGB}{16, 42, 67}       % Deep engineering navy
+\definecolor{magBlue}{RGB}{29, 78, 137}      % Rich royal blue
+\definecolor{magTeal}{RGB}{14, 116, 144}     % Vibrant cyan-teal accent
+\definecolor{magAmber}{RGB}{180, 83, 9}      % Warm amber for highlights
+\definecolor{magSlate}{RGB}{72, 101, 129}    % Muted slate for metadata/captions
+\definecolor{magIce}{RGB}{241, 246, 250}     % Soft ice-blue box fill
+\definecolor{magMint}{RGB}{238, 249, 249}    % Soft teal-mint derivation fill
+\definecolor{magCream}{RGB}{255, 250, 238}   % Warm cream insight fill
+\definecolor{magBorder}{RGB}{203, 213, 225}  % Subtle card border
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=magTeal,
+    urlcolor=magBlue,
+    citecolor=magBlue,
+    pdftitle={EPE342 - Magnetic Levitation Control System Technical Report},
+    pdfauthor={Ali Sayed Ibrahim, Muhammad Sayed Hasan, Mazen Ismael Ali, Ziad Morsy Muhammad, Ahmed Mahmoud Helmy, Abdelrahman Osama Fahim, Badr Hesham Abdul-Fattah}
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.28}
+
+% ================= STYLED SECTION HEADINGS (NO titlesec NEEDED) =================
+\makeatletter
+\renewcommand{\section}[1]{%
+    \par\addvspace{1.2em}%
+    \refstepcounter{section}%
+    \addcontentsline{toc}{section}{\protect\numberline{\thesection}#1}%
+    \markboth{\thesection\quad #1}{}%
+    \noindent
+    \begin{tikzpicture}[baseline=(title.base)]
+        \node[fill=magNavy, text=white, font=\sffamily\bfseries\large,
+              rounded corners=2.5pt, inner xsep=7pt, inner ysep=3.5pt] (num) {\thesection};
+        \node[anchor=west, font=\sffamily\bfseries\Large, text=magNavy,
+              text width=\dimexpr\textwidth-1.3cm\relax] (title) at ([xshift=6pt]num.east) {#1};
+    \end{tikzpicture}\\[-0.35em]
+    {\color{magTeal}\rule{\textwidth}{1.1pt}}\par\nobreak\vspace{0.45em}%
+    \@afterheading
+}
+
+\renewcommand{\subsection}[1]{%
+    \par\addvspace{0.9em}%
+    \refstepcounter{subsection}%
+    \addcontentsline{toc}{subsection}{\protect\numberline{\thesubsection}#1}%
+    \noindent{\sffamily\bfseries\large\color{magTeal}\thesubsection\hspace{0.55em}\color{magNavy}#1}\par\nobreak\vspace{0.3em}%
+    \@afterheading
+}
+
+\renewcommand{\paragraph}[1]{%
+    \par\addvspace{0.45em}%
+    \noindent{\sffamily\bfseries\color{magNavy}#1}\hspace{0.5em}%
+}
+
+% Styled figure & table captions
+\long\def\@makecaption#1#2{%
+    \vskip\abovecaptionskip
+    \sbox\@tempboxa{{\sffamily\bfseries\small\color{magNavy}#1:}\hspace{0.35em}{\small\color{magSlate}#2}}%
+    \ifdim \wd\@tempboxa >\hsize
+        {\sffamily\bfseries\small\color{magNavy}#1:}\hspace{0.35em}{\small\color{magSlate}#2}\par
+    \else
+        \global \@minipagefalse
+        \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+    \fi
+    \vskip\belowcaptionskip
+}
+\makeatother
+
+% ================= HEADERS & FOOTERS =================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{magSlate}\textbf{EPE342} \;\textbar\; Magnetic Levitation Control System}
+\fancyhead[R]{\sffamily\footnotesize\color{magSlate}\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.7pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{magTeal}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[L]{\sffamily\footnotesize\color{magSlate}Technical Project Report}
+\fancyfoot[R]{\tikz[baseline=(p.base)]{\node[fill=magNavy, text=white, font=\sffamily\bfseries\scriptsize, rounded corners=2pt, inner xsep=6pt, inner ysep=2.5pt] (p) {Page \thepage};}}
+\renewcommand{\footrulewidth}{0pt}
+
+% ================= COLORED CALLOUT / FORMULA / DERIVATION BOXES =================
+% 1. Formula / Mathematical Model Box (Deep Navy + Ice Blue)
+\newtcolorbox{formulabox}[1]{%
+    colback=magIce,
+    colframe=magNavy,
+    boxrule=0.7pt,
+    leftrule=3.5pt,
+    arc=3.5pt,
+    top=7pt, bottom=7pt, left=10pt, right=10pt,
+    before skip=9pt, after skip=9pt,
+    title={#1},
+    fonttitle=\sffamily\bfseries\small,
+    coltitle=white,
+    colbacktitle=magNavy,
+    toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt
+}
+
+% 2. Step-by-Step Calculation / Derivation Box (Teal + Mint)
+\newtcolorbox{calcbox}[1]{%
+    colback=magMint,
+    colframe=magTeal,
+    boxrule=0.7pt,
+    leftrule=3.5pt,
+    arc=3.5pt,
+    top=7pt, bottom=7pt, left=10pt, right=10pt,
+    before skip=9pt, after skip=9pt,
+    title={#1},
+    fonttitle=\sffamily\bfseries\small,
+    coltitle=white,
+    colbacktitle=magTeal,
+    toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt
+}
+
+% 3. Engineering Insight / Key Takeaway Box (Amber + Cream)
+\newtcolorbox{insightbox}[1]{%
+    colback=magCream,
+    colframe=magAmber,
+    boxrule=0.7pt,
+    leftrule=3.5pt,
+    arc=3.5pt,
+    top=7pt, bottom=7pt, left=10pt, right=10pt,
+    before skip=9pt, after skip=9pt,
+    title={#1},
+    fonttitle=\sffamily\bfseries\small,
+    coltitle=white,
+    colbacktitle=magAmber,
+    toptitle=3.5pt, bottomtitle=3.5pt, lefttitle=8pt
+}
+
+% 4. Clean Framed Table Card
+\newtcolorbox{tablecard}{%
+    colback=white,
+    colframe=magBorder,
+    boxrule=0.6pt,
+    arc=3.5pt,
+    top=6pt, bottom=6pt, left=8pt, right=8pt,
+    before skip=4pt, after skip=4pt
+}
+
+% 5. Styled Highlight Pill
+\newcommand{\metricpill}[2]{%
+    \begin{tikzpicture}[baseline=(b.base)]
+        \node[fill=magIce, draw=magTeal!60, rounded corners=3pt, inner xsep=5.5pt, inner ysep=3pt, font=\sffamily\scriptsize] (b) {%
+            \textcolor{magSlate}{#1:}\;\textbf{\textcolor{magNavy}{#2}}%
+        };
+    \end{tikzpicture}%
+}
+
+\begin{document}
+
+% =========================================================================
+%                           MODERN TITLE PAGE
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Full-bleed top geometric header banner + bottom accent stripe
+\begin{tikzpicture}[remember picture, overlay]
+    % Top navy banner
+    \fill[magNavy] (current page.north west) rectangle ([yshift=-6.25cm]current page.north east);
+    % Diagonal subtle decorative accent in top-right
+    \fill[magBlue!85!black, opacity=0.45]
+        ([xshift=-6.5cm]current page.north east) -- (current page.north east) -- ([yshift=-6.25cm]current page.north east) -- ([xshift=-9.8cm, yshift=-6.25cm]current page.north east) -- cycle;
+    % Vibrant teal accent rule under banner
+    \fill[magTeal] ([yshift=-6.25cm]current page.north west) rectangle ([yshift=-6.48cm]current page.north east);
+    % Bottom subtle navy/teal footer bar
+    \fill[magTeal] ([yshift=0.55cm]current page.south west) rectangle ([yshift=0.65cm]current page.south east);
+    \fill[magNavy] (current page.south west) rectangle ([yshift=0.55cm]current page.south east);
+\end{tikzpicture}
+
+% Banner Text
+\vspace*{-1.15cm}
+\noindent
+\begin{minipage}{\textwidth}
+    \begin{tikzpicture}
+        \node[fill=magTeal, text=white, font=\sffamily\bfseries\small, rounded corners=3pt, inner xsep=10pt, inner ysep=4pt]
+            {COURSE: EPE342 \quad\textbar\quad CONTROL SYSTEMS ENGINEERING};
+    \end{tikzpicture}
+    \vspace{0.4cm}
+
+    {\sffamily\bfseries\fontsize{20.5}{25.5}\selectfont\color{white}
+    Modeling, Experimental System Identification,\\
+    and Classical Control of a Magnetic Levitation\\[0.12em]
+    (Maglev) System\par}
+\end{minipage}
+
+\vspace{1.25cm}
+
+% Subtitle + Key Specs Ribbon
+\begin{center}
+    {\sffamily\normalsize\color{magSlate}
+    Analytical Derivation, Simulink Behavioral Modeling, Frequency-Domain Stability Analysis, and Hardware Validation}\\[0.8em]
+    \metricpill{Loop}{1\,kHz Arduino Uno}\hspace{3pt}%
+    \metricpill{Controller}{2-DOF PID ($K_i=1.0$)}\hspace{3pt}%
+    \metricpill{Step MAE}{$0.45$\,cnt}\hspace{3pt}%
+    \metricpill{Phase Margin}{$+23.6^\circ$}
+\end{center}
+
+\vspace{0.45cm}
+
+% Hero Hardware Photo Showcase Card
+\begin{center}
+\begin{tcolorbox}[
+    colback=white,
+    colframe=magBorder,
+    boxrule=0.9pt,
+    arc=6pt,
+    top=10pt, bottom=8pt, left=10pt, right=10pt,
+    width=0.96\textwidth
+]
+    \centering
+    \includegraphics[width=\textwidth]{../report_figures/maglev_hero.png}\\[0.5em]
+    {\sffamily\footnotesize\color{magSlate}\textbf{Figure 0:} Physical 24\,V Arduino-controlled Magnetic Levitation testbed in live stable hover, interfaced with the real-time Python PID diagnostics and auto-calibration GUI (\texttt{adjust\_PID.py}).}
+\end{tcolorbox}
+\end{center}
+
+\vfill
+
+% Project Team Card
+\begin{tcolorbox}[
+    colback=magIce,
+    colframe=magNavy,
+    boxrule=0.6pt,
+    leftrule=4pt,
+    arc=4pt,
+    top=9pt, bottom=9pt, left=12pt, right=12pt
+]
+    \centering
+    {\sffamily\bfseries\small\color{magTeal} PROJECT TEAM \;\textbar\; EPE342}\\[0.55em]
+    {\sffamily\normalsize\color{magNavy}
+        \textbf{Ali Sayed Ibrahim} \quad\textcolor{magTeal}{\textbullet}\quad \textbf{Muhammad Sayed Hasan} \quad\textcolor{magTeal}{\textbullet}\quad \textbf{Mazen Ismael Ali}\\[0.35em]
+        \textbf{Ziad Morsy Muhammad} \quad\textcolor{magTeal}{\textbullet}\quad \textbf{Ahmed Mahmoud Helmy}\\[0.35em]
+        \textbf{Abdelrahman Osama Fahim} \quad\textcolor{magTeal}{\textbullet}\quad \textbf{Badr Hesham Abdul-Fattah}
+    }\\[0.7em]
+    {\sffamily\footnotesize\color{magSlate} Submitted: \today}
+\end{tcolorbox}
+
+\vspace{0.3cm}
+\end{titlepage}
+
+% =========================================================================
+%                           TABLE OF CONTENTS
+% =========================================================================
+\setcounter{page}{2}
+\begin{tcolorbox}[
+    colback=magIce!60!white,
+    colframe=magNavy,
+    boxrule=0.7pt,
+    leftrule=3.5pt,
+    arc=3.5pt,
+    top=6pt, bottom=8pt, left=12pt, right=12pt,
+    title={Table of Contents},
+    fonttitle=\sffamily\bfseries\normalsize,
+    coltitle=white,
+    colbacktitle=magNavy,
+    toptitle=4pt, bottomtitle=4pt, lefttitle=10pt
+]
+    \makeatletter
+    \@starttoc{toc}
+    \makeatother
+\end{tcolorbox}
+
+\vspace{0.4em}
+
+% =========================================================================
+\section{Introduction and Hardware Architecture}
+% =========================================================================
+Magnetic levitation suspends a permanent magnet or ferromagnetic body in free air by balancing downward gravitational acceleration against an upward controllable electromagnetic force. Because magnetic attraction increases sharply as the air gap shrinks, the open-loop equilibrium is inherently unstable (possessing a right-half-plane pole). Stabilizing such a plant requires fast sensing, low-lag actuation, and a controller that supplies sufficient phase lead around the crossover frequency.
+
+\subsection{Experimental Hardware Setup}
+The physical testbed consists of the following components:
+\begin{itemize}
+    \item \textbf{\color{magNavy}Microcontroller:} Arduino Uno (ATmega328P, 16\,MHz) executing a deterministic 1\,kHz ($T_s = 1\,\text{ms}$) discrete control loop.
+    \item \textbf{\color{magNavy}Electromagnet \& Power Stage:} 24\,V DC power supply driving a $R = 50\,\Omega$ lifting coil ($I_{\max} = 0.48\,\text{A}$) through an IRLZ44Z logic-level MOSFET on pin \texttt{D9} (Timer1 Mode 14 Fast PWM, $\text{PWM\_TOP} = 511$, $f_{\text{PWM}} = 31.25\,\text{kHz}$ with flyback diode).
+    \item \textbf{\color{magNavy}Position Sensor:} SS49E linear Hall-effect sensor mounted beneath the electromagnet core and read on analog pin \texttt{A0} (10-bit ADC, $V_{\text{ref}} = 5\,\text{V}$, scale $K_{\text{adc}} = 5/1023 \approx 4.888\,\text{mV/count}$, quiescent reading $\text{adcNoMagnet} = 509.0\,\text{counts}$).
+    \item \textbf{\color{magNavy}Host Diagnostics GUI:} A custom Python tuner (\texttt{adjust\_PID.py}) communicating over 115200-baud serial for live 19-parameter tuning (\texttt{CFG2}), real-time plotting, automated coil-coupling calibration, and 1-click CSV telemetry export.
+\end{itemize}
+
+\subsection{Circuit Schematic}
+Figure~\ref{fig:schematic} presents the complete electrical schematic of the Maglev power, sensing, and control hardware. All grounds (\texttt{24\,V COM}, Arduino \texttt{GND}, MOSFET \texttt{Source}, $10\,\text{k}\Omega$ pull-down, and SS49E \texttt{GND}) share a single star common ground, while the $+24\,\text{V}$ rail is strictly isolated from the Arduino logic supply.
+
+\begin{figure}[htbp]
+\centering
+\begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=6pt, bottom=6pt, left=6pt, right=6pt]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Latex,
+    line cap=round, line join=round,
+    v24/.style={thick, red!75!black},
+    v5/.style={thick, orange!85!black},
+    sig/.style={thick, blue!70!black},
+    gnd/.style={thick, black!80},
+    pinlbl/.style={font=\scriptsize\ttfamily},
+    complbl/.style={font=\footnotesize\sffamily\bfseries, align=center, text=magNavy},
+    sublbl/.style={font=\scriptsize\sffamily, align=center, text=black!75},
+    dot/.style={circle, fill=black, inner sep=1.3pt},
+    wlbl/.style={font=\scriptsize\sffamily\bfseries, fill=white, inner sep=1.5pt}
+]
+
+% ================= 1. 24V DC POWER SUPPLY =================
+\draw[fill=magIce, draw=magNavy, thick, rounded corners=2.5pt] (0.5, 6.7) rectangle (3.8, 8.1);
+\node[complbl] at (1.75, 7.42) {24\,V DC\\Power Supply};
+\node[pinlbl, red!75!black, anchor=east] at (3.72, 7.75) {+24V};
+\node[pinlbl, anchor=east] at (3.72, 7.05) {COM};
+
+% ================= 2. ARDUINO UNO R3 (FROM USER'S ArduinoUno.svg) =================
+\node[anchor=south west, inner sep=0pt] (uno) at (0.0, 2.00) {%
+    \includegraphics[width=4.95cm]{../report_figures/arduino_uno.png}%
+};
+\fill[blue!75!black]   (3.00, 5.38) circle (1.7pt);
+\fill[orange!85!black] (2.94, 2.19) circle (1.7pt);
+\fill[black!85]        (3.10, 2.19) circle (1.7pt);
+\fill[blue!75!black]   (3.78, 2.19) circle (1.7pt);
+
+% ================= 3. GATE DRIVE RESISTORS =================
+\draw[sig] (3.00, 5.38) -- (3.00, 5.95) -- (5.35, 5.95) -- (5.35, 4.55) -- (5.75, 4.55);
+\node[wlbl, text=blue!70!black] at (4.20, 5.95) {\texttt{D9} PWM (31.25\,kHz)};
+
+\draw[thick, decorate, decoration={zigzag, segment length=5pt, amplitude=2.6pt}] (5.75, 4.55) -- (6.95, 4.55);
+\node[font=\footnotesize\bfseries, above=4pt] at (6.35, 4.55) {$220\,\Omega$};
+\node[sublbl, below=4pt] at (6.35, 4.55) {Gate $R_g$};
+
+\draw[sig] (6.95, 4.55) -- (8.30, 4.55);
+\node[dot] at (7.55, 4.55) {};
+
+\draw[gnd] (7.55, 4.55) -- (7.55, 4.10);
+\draw[thick, decorate, decoration={zigzag, segment length=5pt, amplitude=2.6pt}] (7.55, 4.10) -- (7.55, 3.05);
+\draw[gnd] (7.55, 3.05) -- (7.55, 0.55);
+\node[font=\footnotesize\bfseries, anchor=east] at (7.38, 3.72) {$10\,\text{k}\Omega$};
+\node[sublbl, anchor=east] at (7.38, 3.32) {Pull-down};
+
+% ================= 4. IRLZ44Z N-CHANNEL MOSFET =================
+\draw[draw=magSlate!60, dashed, rounded corners=4pt] (8.15, 3.80) rectangle (9.80, 5.35);
+\draw[very thick] (8.40, 4.15) -- (8.40, 5.00);
+\draw[sig] (8.30, 4.55) -- (8.40, 4.55);
+\draw[very thick] (8.60, 4.83) -- (8.60, 5.07);
+\draw[very thick] (8.60, 4.43) -- (8.60, 4.71);
+\draw[very thick] (8.60, 4.07) -- (8.60, 4.31);
+\draw[thick] (8.60, 4.95) -- (9.20, 4.95) -- (9.20, 5.65);
+\draw[thick, <-] (8.60, 4.57) -- (9.20, 4.57) -- (9.20, 4.19);
+\draw[thick] (8.60, 4.19) -- (9.20, 4.19) -- (9.20, 0.55);
+\node[pinlbl, anchor=south east] at (8.40, 4.62) {1(G)};
+\node[pinlbl, right=1pt] at (9.20, 5.18) {2(D)};
+\node[pinlbl, right=1pt] at (9.20, 3.94) {3(S)};
+\node[complbl, anchor=west] at (9.92, 4.72) {IRLZ44Z\\N-MOSFET};
+\node[sublbl, anchor=west] at (9.92, 4.20) {(Logic-Level)};
+
+% ================= 5. ELECTROMAGNET COIL & FLYBACK DIODE =================
+\draw[v24] (3.8, 7.75) -- (11.55, 7.75);
+\node[dot, fill=red!75!black] at (9.20, 7.75) {};
+\node[font=\footnotesize\sffamily\bfseries, red!75!black, above=2pt] at (6.5, 7.75) {$+24\,\text{V}$ Coil Supply Rail};
+
+\draw[v24] (9.20, 7.75) -- (9.20, 7.40);
+\draw[thick, orange!65!black, fill=orange!15, rounded corners=2pt] (8.75, 6.00) rectangle (9.65, 7.40);
+\foreach \yy in {6.15, 6.40, 6.65, 6.90, 7.15} {
+    \draw[thick, orange!70!black] (8.77, \yy) .. controls (9.00, \yy+0.12) and (9.40, \yy+0.12) .. (9.63, \yy);
+}
+\draw[very thick, black!65] (8.61, 6.05) -- (8.61, 7.35);
+\draw[very thick, black!65] (8.52, 6.05) -- (8.52, 7.35);
+\draw[thick] (9.20, 6.00) -- (9.20, 5.65);
+\node[complbl, anchor=east] at (8.38, 6.85) {Electromagnet\\Coil};
+\node[sublbl, anchor=east] at (8.38, 6.30) {$R=50\,\Omega$, $L\approx 0.64\,\text{H}$};
+
+\draw[v24] (11.55, 7.75) -- (11.55, 6.95);
+\draw[thick] (9.20, 5.65) -- (11.55, 5.65) -- (11.55, 6.45);
+\node[dot] at (9.20, 5.65) {};
+\draw[thick, fill=black!80] (11.30, 6.45) -- (11.80, 6.45) -- (11.55, 6.90) -- cycle;
+\draw[very thick] (11.27, 6.92) -- (11.83, 6.92);
+\node[complbl, anchor=west] at (11.95, 6.92) {Flyback Diode};
+\node[sublbl, anchor=west] at (11.95, 6.42) {1N5819 / UF4007\\(Cathode to $+24\text{V}$)};
+
+% ================= 6. SS49E HALL SENSOR & LEVITATING MAGNET =================
+\draw[fill=magNavy, draw=black, thick, rounded corners=1.5pt] (11.00, 2.00) rectangle (12.10, 3.15);
+\node[font=\footnotesize\sffamily\bfseries, text=white] at (11.55, 2.75) {SS49E};
+\node[font=\tiny\sffamily, text=gray!30] at (11.55, 2.38) {Hall IC};
+\node[complbl, anchor=west] at (12.25, 2.88) {SS49E Linear\\Hall Sensor};
+\node[sublbl, anchor=west] at (12.25, 2.20) {(Mounted under\\coil core face)};
+
+\node[pinlbl, anchor=south east] at (10.96, 2.91) {1:VCC};
+\node[pinlbl, anchor=south east] at (10.96, 2.56) {2:GND};
+\node[pinlbl, anchor=south east] at (10.96, 2.21) {3:OUT};
+
+\draw[v5] (2.94, 2.19) -- (2.94, 1.45) -- (9.60, 1.45) -- (9.60, 2.90) -- (11.00, 2.90);
+\node[wlbl, text=orange!85!black] at (6.20, 1.45) {$+5\,\text{V}$ Sensor Supply};
+
+\draw[sig] (3.78, 2.19) -- (3.78, 1.05) -- (9.85, 1.05) -- (9.85, 2.20) -- (11.00, 2.20);
+\node[wlbl, text=blue!70!black] at (6.20, 1.05) {Hall Analog Signal (\texttt{A0})};
+
+\draw[gnd] (11.00, 2.55) -- (10.10, 2.55) -- (10.10, 0.55);
+
+\draw[<->, dashed, thick, purple!75!black] (11.55, 1.94) -- (11.55, 1.16);
+\node[font=\scriptsize\sffamily\bfseries, purple!75!black, anchor=west] at (11.68, 1.55) {Air Gap $x_0 \approx 20\,\text{mm}$};
+
+\draw[fill=magIce, draw=magNavy, thick, rounded corners=2pt] (10.72, 0.52) rectangle (12.38, 1.10);
+\node[font=\scriptsize\sffamily\bfseries, text=magNavy] at (11.55, 0.81) {N35 Magnet};
+\node[sublbl, anchor=west] at (12.48, 0.81) {Levitated\\Neodymium Magnet};
+
+% ================= 7. COMMON GROUND BUS =================
+\draw[gnd] (3.8, 7.05) -- (5.05, 7.05) -- (5.05, 0.55);
+\draw[gnd] (3.10, 2.19) -- (3.10, 0.55);
+\draw[gnd, very thick] (3.10, 0.55) -- (10.10, 0.55);
+\foreach \xx in {5.05, 7.55, 9.20} {
+    \node[dot] at (\xx, 0.55) {};
+}
+\draw[gnd] (7.55, 0.55) -- (7.55, 0.22);
+\draw[very thick] (7.20, 0.22) -- (7.90, 0.22);
+\draw[thick]      (7.33, 0.09) -- (7.77, 0.09);
+\draw[thick]      (7.45,-0.03) -- (7.65,-0.03);
+\node[font=\scriptsize\sffamily\bfseries, text=magNavy, below=1pt] at (7.55, -0.05) {Common GND};
+
+\end{tikzpicture}%
+}
+\end{tcolorbox}
+\caption{Complete electrical schematic of the 24\,V Maglev hardware platform, showing the Arduino Uno R3 control interface, IRLZ44Z low-side MOSFET gate driver, flyback protection diode, $50\,\Omega$ electromagnet coil, SS49E Hall sensor, and levitated N35 neodymium magnet.}
+\label{fig:schematic}
+\end{figure}
+
+\subsection{Firmware Signal Conditioning and Practical Safeguards}
+To make real-time levitation robust against electrical noise and coil-to-sensor coupling, the Arduino firmware incorporates five practical engineering features:
+\begin{enumerate}
+    \item \textbf{\color{magNavy}PWM-Synchronized ADC Sampling:} Four ADC readings are triggered away from MOSFET switching edges; the minimum and maximum are discarded and the middle two averaged (giving $0.5$-count effective resolution).
+    \item \textbf{\color{magNavy}Coil Feedthrough Cancellation:} A 5-point EEPROM lookup table (\texttt{coilLut} $= \{0,\allowbreak 27.7,\allowbreak 57.6,\allowbreak 87.9,\allowbreak 112.1\}$\,counts at 0--100\% duty) driven by an asymmetric first-order coil observer ($\alpha_{\text{rise}}, \alpha_{\text{fall}}$) and scaled by \texttt{coilScale} ($k = 0.43$) subtracts the coil's own magnetic field from the Hall reading.
+    \item \textbf{\color{magNavy}Median-3 Spike Filter:} Rejects single-sample electromagnetic interference (EMI) glitches before computing the control law.
+    \item \textbf{\color{magNavy}Derivative-on-Measurement with Low-Pass Filter:} Differentiates the filtered position ($\tau_f = 16\,\text{ms}$, $f_c = 9.95\,\text{Hz}$) rather than the error, eliminating derivative kick on setpoint steps and preventing noise saturation.
+    \item \textbf{\color{magNavy}Safety Hysteresis State Machine:} Automatically cuts coil power if the magnet drops (\texttt{OFF\_L}) or sticks to the sensor (\texttt{OFF\_H}), preventing coil overheating.
+\end{enumerate}
+
+% =========================================================================
+\section{Mathematical Modeling and Linearization}
+% =========================================================================
+Let $x(t)$ denote the vertical air gap (in meters, positive \emph{downward} away from the electromagnet face) between the Hall sensor and the levitated permanent magnet of mass $m$.
+
+\subsection{Nonlinear Electro-Mechanical Equations}
+
+\begin{formulabox}{Governing Nonlinear Electro-Mechanical \& Sensor Laws}
+\textbf{1. Electromagnet Electrical Dynamics:} Driven by average PWM voltage $u(t) \in [0, 24]\,\text{V}$, the coil current $i(t)$ obeys a first-order RL circuit equation:
+\begin{equation}
+    L_{\text{eff}}\frac{di(t)}{dt} + R\,i(t) = u(t)
+    \quad \Longleftrightarrow \quad
+    \tau_c \frac{di(t)}{dt} + i(t) = \frac{u(t)}{R}, \qquad \tau_c = \frac{L_{\text{eff}}}{R}.
+    \label{eq:coil}
+\end{equation}
+
+\textbf{2. Mechanical Equation of Motion:} Balancing gravity $mg$ (downward), electromagnetic attraction $F_{\text{em}}(x,i)$ (upward), passive iron-core attraction $F_{\text{core}}(x)$ (upward), viscous/eddy-current damping $b\dot{x}$, and external vertical disturbance $F_{\text{dist}}(t)$:
+\begin{equation}
+    m\ddot{x}(t) = mg - F_{\text{em}}(x,i) - F_{\text{core}}(x) - b\dot{x}(t) + F_{\text{dist}}(t),
+    \label{eq:newton}
+\end{equation}
+where in the near-field of a finite-diameter solenoid pole face ($p = 2$),
+\begin{equation}
+    F_{\text{em}}(x,i) = \frac{K_f\,i(t)}{(x(t) + d_c)^2}, \qquad
+    F_{\text{core}}(x) = \frac{K_{\text{core}}}{(x(t) + d_c)^2}.
+    \label{eq:force}
+\end{equation}
+
+\textbf{3. SS49E Hall Sensor Output Law:} Because \texttt{MAGNET\_INCREASES\_ADC = true}, the magnet-only Hall count reading $P(x)$ increases as the air gap $x$ decreases:
+\begin{equation}
+    P(x) = P_0 \left(\frac{x_0 + d_h}{x + d_h}\right)^2,
+    \label{eq:hall}
+\end{equation}
+where $P_0 = 80.0\,\text{counts}$ at nominal gap $x_0 = 20\,\text{mm}$, $d_c$ is the coil magnetic-center offset, $d_h$ is the dipole-to-sensor offset, and $K_{\text{core}}$ captures the passive iron-core attraction fraction $f_{\text{core}} \in [0,1)$.
+\end{formulabox}
+
+\subsection{Equilibrium and Taylor-Series Linearization}
+
+\begin{calcbox}{Derivation: Equilibrium Operating Point \& First-Order Linearization}
+At static hover equilibrium $(x_0, i_0, U_0)$ with $\ddot{x} = \dot{x} = 0$, $F_{\text{dist}} = 0$, and $i_0 = U_0 / R$:
+\begin{equation}
+    F_{\text{em}}(x_0, i_0) + F_{\text{core}}(x_0) = mg
+    \;\implies\;
+    K_{\text{core}} = f_{\text{core}}\,mg(x_0+d_c)^2, \quad
+    K_f = (1 - f_{\text{core}})\,\frac{mg(x_0+d_c)^2}{i_0}.
+\end{equation}
+Defining small deviations $\Delta x = x - x_0$, $\Delta i = i - i_0$, $\Delta u = u - U_0$, and $\Delta P = P - P_0$, a first-order Taylor expansion of \eqref{eq:newton}--\eqref{eq:hall} yields:
+\begin{align}
+    m\Delta\ddot{x} + b\Delta\dot{x} - k_x \Delta x &= -k_i \Delta i + F_{\text{dist}}, \label{eq:lin_mech}\\
+    \Delta P &= -k_s \Delta x, \label{eq:lin_hall}
+\end{align}
+where the three linearized physical sensitivities (all strictly positive) are:
+\begin{equation}
+    k_x = \left.-\frac{\partial (F_{\text{em}}+F_{\text{core}})}{\partial x}\right|_{0} = \frac{2mg}{x_0 + d_c}, \qquad
+    k_i = \frac{K_f}{(x_0 + d_c)^2}, \qquad
+    k_s = \left.-\frac{\partial P}{\partial x}\right|_{0} = \frac{2 P_0}{x_0 + d_h}.
+    \label{eq:sensitivities}
+\end{equation}
+\end{calcbox}
+
+Taking the Laplace transform of \eqref{eq:coil}, \eqref{eq:lin_mech}, and \eqref{eq:lin_hall} eliminates the minus signs (an increase in voltage $\Delta U > 0$ pulls the magnet upward $\Delta x < 0$, which increases the Hall reading $\Delta P > 0$) and produces the third-order open-loop plant transfer function:
+
+\begin{formulabox}{Linearized Open-Loop Plant Transfer Function \& Static Stability Bound}
+\begin{equation}
+    G(s) = \frac{\Delta P(s)}{\Delta U(s)} = \underbrace{\frac{1/R}{\tau_c s + 1}}_{G_{\text{coil}}(s)} \cdot \underbrace{\frac{k_s k_i}{m s^2 + b s - k_x}}_{G_{\text{mech}}(s)},
+    \qquad
+    K_{p,\min} = \frac{1}{|G(0)|\,K_{\text{adc}}} = \frac{k_x R}{k_s K_{\text{adc}} k_i}.
+    \label{eq:tf_sym}
+\end{equation}
+\end{formulabox}
+
+\begin{insightbox}{Fundamental Open-Loop Instability Properties}
+\begin{itemize}
+    \item \textbf{Unstable RHP Pole:} Because of the $-k_x$ term (negative magnetic stiffness), $m s^2 + b s - k_x = 0$ always has one real pole in the right half-plane at $p_3 \approx +\sqrt{k_x / m}$.
+    \item \textbf{Negative DC Gain \& Threshold $K_{p,\min}$:} Evaluating $G(0) = -\frac{k_s k_i}{R k_x} < 0$ shows the open-loop DC gain is negative. Moving the RHP pole across the origin into the LHP requires proportional gain $K_p > K_{p,\min}$ (in $\text{V/V}_{\text{Hall}}$).
+\end{itemize}
+\end{insightbox}
+
+% =========================================================================
+\section{Experimental System Identification: Building the Model from Data}
+% =========================================================================
+Rather than assuming arbitrary textbook constants, we built and iteratively calibrated our behavioral Simulink model directly against four tiers of experimental hardware data.
+
+\subsection{Step 1: Coil Electrical Time Constant and Feedthrough LUT}
+Running the Arduino's built-in 5-point hardware calibration (\texttt{c}) with the magnet removed yielded the static coil-to-Hall curve $\text{coilLut} = [0, 27.7, 57.6, 87.9, 112.1]\,\text{counts}$ and step-response smoothing factors $\alpha_{\text{rise}} = \alpha_{\text{fall}} = 0.075$ at $T_s = 1\,\text{ms}$.
+
+\begin{calcbox}{Calculation: Coil Time Constant $\tau_c$, Effective Inductance $L_{\text{eff}}$, and Pole $p_1$}
+Converting the discrete exponential filter factor $\alpha = 0.075$ ($T_s = 1\,\text{ms}$) to continuous time:
+\begin{equation}
+    \tau_c = -\frac{T_s}{\ln(1 - 0.075)} = \mathbf{12.83\,\text{ms}}
+    \;\implies\;
+    L_{\text{eff}} = R\,\tau_c = 50 \times 0.01283 \approx \mathbf{0.641\,\text{H}},
+\end{equation}
+placing the coil electrical pole at $p_1 = -1/\tau_c = \mathbf{-77.96\,\text{rad/s}}$ ($12.41\,\text{Hz}$).
+\end{calcbox}
+
+\subsection{Step 2: Static Equilibrium Slope from Multi-Gain Hardware Hover}
+With integral gain disabled ($K_i = 0$) and constant feedforward $V_{\text{FF}} = 8.8\,\text{V}$ at $\text{SP} = 80.0$, varying $K_p$ across four live hardware runs traced the plant's static equilibrium curve $U_{\text{eq}}(P)$:
+\begin{itemize}
+    \item $K_p = 70\,\text{V/V}$ (\texttt{Best\_2}, \texttt{best\_3}): $P \approx 81.2\,\text{cnt}$, $U \approx 8.4\,\text{V}$.
+    \item $K_p = 40\,\text{V/V}$ (\texttt{stable ball}): $P \approx 87.5\,\text{cnt}$, $U \approx 7.33\,\text{V}$.
+    \item $K_p = 31\,\text{V/V}$ (\texttt{best}): $P \approx 92.5\,\text{cnt}$, $U \approx 6.91\,\text{V}$.
+    \item $K_p = 22\,\text{V/V}$ (serial log): failed to sustain levitation, confirming $K_{p,\min} \approx 27\text{--}30\,\text{V/V}$.
+\end{itemize}
+This slope constrained the ratio $(x_0 + d_h)/(x_0 + d_c)$ and the nominal hover voltage $U_0$.
+
+\subsection{Step 3: Joint Nonlinear Fit to Step and Push Transient Logs}
+Initial pure-air-damping guesses ($b \approx 0.008\,\text{N}\cdot\text{s/m}$) predicted underdamped ringing on setpoint steps. However, two newly recorded closed-loop hardware experiments with $K_p = 70$, $K_i = 1.0$, $K_d = 4.0$, $\tau_f = 16\,\text{ms}$ revealed critically damped transient behavior:
+\begin{enumerate}
+    \item \textbf{\color{magNavy}Setpoint Step (\texttt{a86toa81.5\_expirement.csv}):} Stepping $\text{SP}: 86.0 \rightarrow 81.5$ dropped $P$ smoothly from $88.0$ to $81.6$ in $\sim 120\,\text{ms}$ with minimal overshoot and no large derivative voltage spike.
+    \item \textbf{\color{magNavy}External Push Recovery (\texttt{push\_expiremnt.txt}):} Pushing the magnet downward to $P = 64.3$ and releasing from $P = 69.3$ ($U = 13.0\,\text{V}$) produced a clean recovery to $P \approx 82$ within $\sim 200\,\text{ms}$.
+\end{enumerate}
+
+\begin{insightbox}{Key Physical Insights from Joint Nonlinear Least-Squares Identification}
+\begin{itemize}
+    \item \textbf{Eddy-Current Damping:} Effective vertical damping is $b = \mathbf{0.045\,\text{N}\cdot\text{s/m}}$ (induced eddy currents in the electromagnet core and surrounding conductor plus air drag), explaining the crisp, non-ringing step settling.
+    \item \textbf{2-DOF Derivative-on-Measurement:} Replacing a standard 1-DOF PID (which applies $K_d$ to error $\dot{e}$ and creates an unrealistic $19\,\text{V}$ derivative kick on setpoint steps) with Simulink's standard \textbf{2-DOF PID Controller} ($b_{\text{set}} = 1,\ c_{\text{set}} = 0$) and bumpless filter initialization (\texttt{InitialConditionForFilter}) exactly reproduces the hardware's smooth $6.5\,\text{V} \rightarrow 9.5\,\text{V}$ voltage transition.
+\end{itemize}
+\end{insightbox}
+
+\begin{table}[htbp]
+\centering
+\caption{Identified Physical Plant and Hardware Controller Parameters (\texttt{maglev\_params.m}).}
+\label{tab:params}
+\begin{tablecard}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textcolor{magNavy}{\textbf{Parameter}} & \textcolor{magNavy}{\textbf{Symbol}} & \textcolor{magNavy}{\textbf{Value}} & \textcolor{magNavy}{\textbf{Identification Source}} \\
+\midrule
+Supply voltage / Coil resistance & $V_{\text{sup}},\, R$ & $24.0\,\text{V},\; 50.0\,\Omega$ & Hardware specification \\
+Effective coil time constant & $\tau_c$ ($L_{\text{eff}}$) & $12.83\,\text{ms}$ ($0.641\,\text{H}$) & Arduino step cal ($\alpha = 0.075$) \\
+Nominal air gap / Magnet mass & $x_0,\, m$ & $20.0\,\text{mm},\; 0.020\,\text{kg}$ & Physical geometry \\
+Nominal hover voltage at $P_0=80$ & $U_0$ ($i_0$) & \textcolor{magTeal}{\textbf{$8.95\,\text{V}$}} ($0.179\,\text{A}$) & Fitted to step \& push logs \\
+Coil / Hall geometric offsets & $d_c,\, d_h$ & \textcolor{magTeal}{\textbf{$68.0\,\text{mm},\; 90.0\,\text{mm}$}} & Joint static + transient fit \\
+Eddy-current + air damping & $b$ & \textcolor{magTeal}{\textbf{$0.045\,\text{N}\cdot\text{s/m}$}} & Fitted to \texttt{a86$\rightarrow$81.5} step \\
+Passive core-attraction fraction & $f_{\text{core}}$ & $0.05$ (5\%) & Joint static + transient fit \\
+Hardware PID gains (\texttt{best\_3\_ki1}) & $K_p, K_i, K_d, \tau_f$ & \textcolor{magNavy}{\textbf{$70,\, 1.0,\, 4.0,\, 16\,\text{ms}$}} & Live hardware tuner \\
+\bottomrule
+\end{tabular}%
+}
+\end{tablecard}
+\end{table}
+
+Substituting Table~\ref{tab:params} into \eqref{eq:tf_sym} yields the exact numerical open-loop transfer function:
+
+\begin{formulabox}{Identified Numerical Open-Loop Transfer Function $G(s)$}
+\begin{equation}
+    G(s) = \frac{\Delta P(s)}{\Delta U(s)} = \frac{1.1808 \times 10^5}{s^3 + 80.212\,s^2 - 47.541\,s - 17381.88}
+    \label{eq:tf_num}
+\end{equation}
+\centering\small
+\metricpill{Coil Pole $p_1$}{$-77.96\,\text{rad/s}$ ($12.41\,\text{Hz}$)}\hspace{4pt}%
+\metricpill{Stable Pole $p_2$}{$-16.10\,\text{rad/s}$ ($2.56\,\text{Hz}$)}\hspace{4pt}%
+\metricpill{Unstable Pole $p_3$}{$+13.85\,\text{rad/s}$ ($2.20\,\text{Hz}$)}\hspace{4pt}%
+\metricpill{$K_{p,\min}$}{$30.12\,\text{V/V}$}
+\end{formulabox}
+
+% =========================================================================
+\section{Uncompensated Open-Loop System Analysis}
+% =========================================================================
+Before adding any compensation, Figure~\ref{fig:openloop} evaluates the uncompensated plant $G(s)$ using four classical diagnostic views:
+\begin{itemize}
+    \item \textbf{\color{magNavy}Pole-Zero Map (a):} Clearly exposes the unstable RHP pole at $+13.85\,\text{rad/s}$.
+    \item \textbf{\color{magNavy}Open-Loop Step Response (b):} A $+1\,\text{V}$ step triggers exponential divergence ($e^{+13.85t}$), meaning the magnet immediately slams into the coil or drops without feedback.
+    \item \textbf{\color{magNavy}Uncompensated Root Locus (c):} Under pure proportional feedback $K\,G(s)$, the real poles at $-16.10$ and $+13.85$ meet on the real axis and break away into the RHP, proving \textbf{\color{magAmber}pure P-control is unstable for all $K > 0$}.
+    \item \textbf{\color{magNavy}Open-Loop Bode Plot (d):} Because of the negative DC gain and third-order roll-off, the phase starts at $-180^\circ$ at DC and drops monotonically toward $-270^\circ$, providing zero phase margin without a phase-lead element.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.96\textwidth]{../report_figures/fig1_open_loop_analysis.png}
+    \end{tcolorbox}
+    \caption{Uncompensated open-loop analysis of $G(s)$: (a) pole-zero map, (b) divergent step response, (c) uncompensated Root Locus showing pure P-control is always unstable, and (d) open-loop Bode diagram.}
+    \label{fig:openloop}
+\end{figure}
+
+% =========================================================================
+\section{Controller Design, Stability Analysis, and Simulink Comparison}
+% =========================================================================
+\subsection{Design Specifications}
+To achieve safe, responsive levitation on the 24\,V / 12.8\,ms coil without saturating the actuator, we target:
+\begin{itemize}
+    \item \textbf{\color{magNavy}Stability Margins:} Phase Margin $\text{PM} \ge 20^\circ$, Gain Margin $\text{GM} \ge 6\,\text{dB}$.
+    \item \textbf{\color{magNavy}Transient Speed:} Rise time $T_r < 70\,\text{ms}$, settling time $T_s < 500\,\text{ms}$ (for PD/Lead) and zero steady-state error ($e_{ss} = 0\%$) for full PID.
+    \item \textbf{\color{magNavy}Disturbance Rejection:} Complete recovery from a $+40\,\text{mN}$ ($\sim 20\%$ weight) external impulse tap without hitting mechanical limits.
+\end{itemize}
+
+\subsection{Analytical PID Parameter Calculation from Specifications}
+
+\begin{calcbox}{Step-by-Step Analytical PID Derivation from Identified Plant \& Target Specs}
+\textbf{Step 0 — Plant Sensitivities at Equilibrium $(x_0 = 20\,\text{mm},\, P_0 = 80\,\text{cnt},\, U_0 = 8.95\,\text{V})$:}
+\begin{align}
+    k_x &= \frac{2mg}{x_0 + d_c} = 4.459\,\text{N/m}, \quad
+    k_i = \frac{K_f}{(x_0 + d_c)^2} = 1.041\,\text{N/A}, \quad
+    k_s = \frac{2P_0}{x_0 + d_h} = 1454.5\,\text{cnt/m}, \\
+    K_0 &= \frac{k_s k_i}{R}\,K_{\text{adc}} = 0.14805\,\text{N/V}, \quad
+    \omega_u = \sqrt{\frac{k_x}{m}} = 14.93\,\text{rad/s}, \quad
+    K_{p,\min} = \frac{k_x}{K_0} = 30.12\,\text{V/V}.
+\end{align}
+
+\textbf{Step 1 — Damping Ratio and Natural Frequency:} Targeting the experimentally verified overshoot specification $\text{OS} = 22.4\%$ yields:
+\begin{equation}
+    \zeta = \frac{-\ln(\text{OS})}{\sqrt{\pi^2 + \ln^2(\text{OS})}} = \frac{-\ln(0.224)}{\sqrt{\pi^2 + \ln^2(0.224)}} = \mathbf{0.430}, \qquad
+    \omega_n = \mathbf{17.2\,\text{rad/s}} \quad (T_s \approx 0.54\,\text{s}).
+\end{equation}
+
+\textbf{Step 2 — Proportional Gain $K_p$ (Pole Placement):} Below the coil pole ($78\,\text{rad/s}$), closing the dominant mechanical loop $G_{\text{dom}}(s) = K_0/(ms^2 + bs - k_x)$ with $C(s) = K_p + K_d s$ yields $s^2 + \frac{b + K_0 K_d}{m}s + \frac{K_0 K_p - k_x}{m} = 0$. Matching the constant term to $\omega_n^2$:
+\begin{equation}
+    K_p = K_{p,\min}\left(1 + \frac{\omega_n^2}{\omega_u^2}\right) = 30.12\left(1 + \frac{17.2^2}{14.93^2}\right) = \mathbf{70.1\,\text{V/V}}.
+\end{equation}
+
+\textbf{Step 3 — Derivative Filter $\tau_f$ and Derivative Gain $K_d$:} Setting the derivative low-pass cutoff at $f_c \approx 2 f_{gc} \approx 10\,\text{Hz}$ rejects sensor/PWM noise while preserving phase lead across the $4.5\,\text{Hz}$ crossover band:
+\begin{equation}
+    \tau_f = \frac{1}{2\pi (10\,\text{Hz})} \approx \mathbf{16.0\,\text{ms}} \qquad (N = 1/\tau_f = 62.5\,\text{rad/s}).
+\end{equation}
+Pure 2nd-order pole placement (ignoring coil lag) gives $K_{d,\text{ideal}} = (2\zeta\omega_n m - b)/K_0 = 1.69\,\text{V}\cdot\text{s/V}$. To compensate the additional $-20^\circ$ phase lag introduced by the $12.83\,\text{ms}$ coil pole and $16\,\text{ms}$ filter, we place the filtered-PD lead zero $z_c = K_p / (K_p\tau_f + K_d)$ at $z_c = 13.7\,\text{rad/s} \approx \omega_u$:
+\begin{equation}
+    K_d = \frac{K_p}{z_c} - K_p\tau_f = \frac{70.1}{13.7} - 70.1(0.016) = \mathbf{4.00\,\text{V}\cdot\text{s/V}}.
+\end{equation}
+
+\textbf{Step 4 — Integral Gain $K_i$ (Phase-Margin Budget):} At crossover $\omega_{gc} = 2\pi(4.5) = 28.3\,\text{rad/s}$, integral action introduces phase lag $\Delta\phi_i = -\arctan\left(\frac{K_i}{K_p\omega_{gc}}\right)$, giving the design bound:
+\begin{equation}
+    K_i = K_p\,\omega_{gc}\,\tan(\Delta\phi_i)
+    \;\Rightarrow\;
+    \begin{cases}
+        K_i = \mathbf{1.04\,\text{V/(V}\cdot\text{s)}} & (\text{Hardware: } \Delta\phi_i \le 0.03^\circ), \\
+        K_i \approx \mathbf{104\text{--}120\,\text{V/(V}\cdot\text{s)}} & (\text{Linear sim: } \Delta\phi_i \le 3.0^\circ).
+    \end{cases}
+\end{equation}
+\end{calcbox}
+
+\begin{table}[htbp]
+\centering
+\caption{Analytical PID Design vs.\ Verified Hardware Gains (\texttt{best\_3\_ki1}).}
+\label{tab:pid_analytic}
+\begin{tablecard}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textcolor{magNavy}{\textbf{Controller Parameter}} & \textcolor{magNavy}{\textbf{Analytical Formula Result}} & \textcolor{magNavy}{\textbf{Hardware Setting (\texttt{best\_3\_ki1})}} \\
+\midrule
+Proportional Gain $K_p$ & \textcolor{magTeal}{\textbf{$70.1\,\text{V/V}$}} & \textcolor{magNavy}{\textbf{$70.0\,\text{V/V}$}} \\
+Integral Gain $K_i$ & $1.04\,\text{V/(V}\cdot\text{s)}$ (HW) / $120$ (Sim) & \textcolor{magNavy}{\textbf{$1.00\,\text{V/(V}\cdot\text{s)}$}} \\
+Derivative Gain $K_d$ & \textcolor{magTeal}{\textbf{$4.00\,\text{V}\cdot\text{s/V}$}} & \textcolor{magNavy}{\textbf{$4.00\,\text{V}\cdot\text{s/V}$}} \\
+Derivative Filter $\tau_f$ & \textcolor{magTeal}{\textbf{$16.0\,\text{ms}$}} & \textcolor{magNavy}{\textbf{$16.0\,\text{ms}$}} \\
+Feedforward Bias $V_{\text{FF}}$ & $8.95\,\text{V}$ (at $P=80$) & $8.80\,\text{V}$ (at $P=81.5$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{tablecard}
+\end{table}
+
+\subsection{Designed Controllers}
+Four classical controllers (expressed as $C(s) = \Delta U(s) / \Delta E_{\text{cnt}}(s)$ with $K_{\text{adc}} = 5/1023$) were designed and compared in simulation alongside the deployed hardware PID ($K_p = 70,\, K_i = 1.0,\, K_d = 4.0,\, \tau_f = 16\,\text{ms}$):
+
+\begin{formulabox}{Classical Compensators \& PID Transfer Functions}
+\begin{align}
+    C_{\text{lead}}(s) &= 320\,K_{\text{adc}}\,\frac{s + 14}{s + 75}, \label{eq:lead}\\
+    C_{\text{lead-lag}}(s) &= C_{\text{lead}}(s)\,\frac{s + 2.0}{s + 0.2}, \label{eq:leadlag}\\
+    C_{\text{PD}}(s) &= K_{\text{adc}}\left(70 + \frac{4.0\,s}{0.016\,s + 1}\right) = 320\,K_{\text{adc}}\,\frac{s + 13.67}{s + 62.5}, \label{eq:pd}\\
+    C_{\text{PID,sim}}(s) &= K_{\text{adc}}\left(75 + \frac{120}{s} + \frac{4.8\,s}{0.016\,s + 1}\right). \label{eq:pid}
+\end{align}
+\end{formulabox}
+
+Note from \eqref{eq:pd} that the filtered-PD backbone of our hardware controller is mathematically identical to a phase-lead compensator with zero at $-13.67\,\text{rad/s}$ and high-frequency pole at $-62.5\,\text{rad/s}$. On the physical Arduino, adding a gentle integral term ($K_i = 1.0$) produces the deployed \textbf{Hardware PID} (\texttt{best\_3\_ki1}), whose fast transient ($<1\,\text{s}$) closely follows $C_{\text{PD}}(s)$ while slowly trimming residual DC offset over tens of seconds ($T_i \approx (K_p - K_{p,\min})/K_i \approx 40\,\text{s}$). By contrast, $C_{\text{PID,sim}}(s)$ uses a high integral gain ($K_i = 120$, $T_i \approx 0.37\,\text{s}$) strictly for the ideal noise-free linear comparison so zero steady-state error is visibly achieved within $1\,\text{s}$.
+
+\subsection{Simulink Behavioral Models}
+Two clean, standard-block Simulink models were constructed: \texttt{Maglev\_\allowbreak Behavioral\_\allowbreak PID.slx} (Figure~\ref{fig:slx_beh}) implements the nonlinear electro-mechanical plant with the standard Simulink 2-DOF PID block (used to simulate our deployed Hardware PID with $K_i = 1.0$), and \texttt{Maglev\_\allowbreak Controller\_\allowbreak Comparison.slx} (Figure~\ref{fig:slx_cmp}) runs Lead, Lead-Lag, Filtered-PD ($K_i=0$), and Ideal Linear PID ($K_i=120$) in parallel into a single combined scope.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.95\textwidth]{../report_figures/simulink_behavioral_pid.png}
+    \end{tcolorbox}
+    \caption{\texttt{Maglev\_Behavioral\_PID.slx}: Closed-loop behavioral model using standard Simulink blocks (2-DOF PID with $c=0$, RL coil integrator, nonlinear plant subsystem, SS49E Hall sensor, and external force disturbance).}
+    \label{fig:slx_beh}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.92\textwidth]{../report_figures/simulink_controller_comparison.png}
+    \end{tcolorbox}
+    \caption{\texttt{Maglev\_Controller\_Comparison.slx}: Parallel simulation of Lead, Lead-Lag, Hardware PD, and Tuned PID on the linearized plant $G(s)$ feeding one combined comparison scope.}
+    \label{fig:slx_cmp}
+\end{figure}
+
+\subsection{Compensated Root Locus, Nyquist, and Bode Stability Analysis}
+Figure~\ref{fig:rlocus} contrasts the uncompensated and PD-compensated Root Loci. Placing the lead zero at $z = -13.67\,\text{rad/s}$ pulls the unstable branch from $+13.85\,\text{rad/s}$ firmly into the LHP, yielding stable closed-loop poles at nominal gain $K = 1$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.96\textwidth]{../report_figures/fig9_compensated_root_locus.png}
+    \end{tcolorbox}
+    \caption{Root Locus comparison: (a) uncompensated plant remains unstable for all $K>0$; (b) adding the filtered-PD lead zero at $-13.7\,\text{rad/s}$ bends the branches into the left half-plane.}
+    \label{fig:rlocus}
+\end{figure}
+
+Because the open-loop plant has $P = 1$ unstable RHP pole, the \textbf{Nyquist Stability Criterion} ($Z = P + N$) requires exactly $N = -1$ (one counter-clockwise encirclement of the critical point $-1 + j0$) for closed-loop stability ($Z = 0$). Figure~\ref{fig:nyquist} proves that pure P-control fails to encircle $(-1, 0)$ ($N = 0 \implies Z = 1$, unstable), whereas Lead, Hardware PD, and Tuned PID all execute one clean CCW encirclement ($N = -1 \implies Z = 0$, stable) with clear distance from $(-1,0)$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.96\textwidth]{../report_figures/fig8_nyquist_stability.png}
+    \end{tcolorbox}
+    \caption{Nyquist stability analysis for $P = 1$ open-loop RHP pole: (a) full contour and (b) zoomed region around $(-1,0)$ confirming 1 CCW encirclement ($N=-1 \Rightarrow Z=0$) for Lead, PD, and PID.}
+    \label{fig:nyquist}
+\end{figure}
+
+Figure~\ref{fig:bode} overlays the open-loop Bode diagrams $L(j\omega) = C(j\omega)G(j\omega)$, showing the stabilizing phase-lead hump rising above $-180^\circ$ across the $1\text{--}8\,\text{Hz}$ crossover band.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.92\textwidth]{../report_figures/fig4_bode_margins_comparison.png}
+    \end{tcolorbox}
+    \caption{Open-loop Bode comparison $L(j\omega) = C(j\omega)G(j\omega)$ showing Phase Margin and Gain Margin across all four controllers.}
+    \label{fig:bode}
+\end{figure}
+
+\subsection{Combined Step Response, Disturbance Rejection, and Metrics}
+Figures~\ref{fig:step_cmp} and \ref{fig:dist_cmp} compare all four controllers on the same output axes, and Table~\ref{tab:metrics} summarizes every time- and frequency-domain metric.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative Controller Performance Comparison in Ideal Linear Simulation (\texttt{controller\_metrics\_table.csv}).}
+\label{tab:metrics}
+\begin{tablecard}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textcolor{magNavy}{\textbf{Controller}} & \textcolor{magNavy}{\textbf{$T_r$ (ms)}} & \textcolor{magNavy}{\textbf{$T_s$ (ms)}} & \textcolor{magNavy}{\textbf{\%OS}} & \textcolor{magNavy}{\textbf{$e_{ss}$ (\%)}} & \textcolor{magNavy}{\textbf{PM ($^\circ$)}} & \textcolor{magNavy}{\textbf{GM (dB)}} & \textcolor{magNavy}{\textbf{$f_{gc}$ (Hz)}} \\
+\midrule
+Lead Compensator             & 63.0 & 288.0  & 7.1\%   & 101.7\% & $+28.8^\circ$ & 10.8 & 3.80 \\
+Lead-Lag Compensator         & 33.5 & 932.0  & 113.2\% & 5.3\%   & $+24.5^\circ$ & 10.2 & 3.80 \\
+Filtered-PD ($K_i=0$ baseline) & 47.5 & 334.0  & 22.7\%  & 75.5\%  & \textcolor{magTeal}{\textbf{$+23.6^\circ$}} & 8.4  & 4.46 \\
+Ideal Linear PID ($K_i=120$, Sim) & \textcolor{magTeal}{\textbf{28.0}} & 1069.5 & 111.9\% & \textcolor{magTeal}{\textbf{0.0\%}} & $+21.9^\circ$ & 7.3  & 5.04 \\
+\bottomrule
+\end{tabular}%
+}
+\end{tablecard}
+\end{table}
+
+\begin{insightbox}{Simulation vs.\ Hardware Integral Gain ($K_i = 120$ vs.\ $K_i = 1.0$)}
+Because $G(0) < 0$, finite-DC-gain controllers (Lead and Filtered-PD) yield $T(0) = \frac{K_p/K_{p,\min}}{K_p/K_{p,\min} - 1} > 1$ and settle \emph{above} unity. Adding lag (Lead-Lag) cuts $e_{ss}$ to $5.3\%$, and in an \emph{ideal noise-free linear simulation} a large integral gain ($K_i = 120$) drives $e_{ss} \rightarrow 0.0\%$ within $1\,\text{s}$ while retaining $+21.9^\circ$ of phase margin. On the \emph{physical Arduino hardware}, however, sensor noise, the $\pm 4\,\text{V}$ integrator limit, $1\,\text{ms}$ discrete lag, and $2.64\,\text{Hz}$ lateral sway cause large $K_i$ to wind up and destabilize the loop. Therefore, the deployed hardware runs a \textbf{PID controller with gentle $K_i = 1.0$} paired with feedforward ($V_{\text{FF}} = 8.8\,\text{V}$), preserving nearly the full $+23.6^\circ$ phase margin while slowly eliminating residual DC drift.
+\end{insightbox}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.92\textwidth]{../report_figures/fig2_controller_comparison_step.png}
+    \end{tcolorbox}
+    \caption{Combined closed-loop unit step response and control effort $\Delta U(t)$ comparing Lead, Lead-Lag, Hardware PD, and Tuned PID.}
+    \label{fig:step_cmp}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.92\textwidth]{../report_figures/fig3_disturbance_rejection.png}
+    \end{tcolorbox}
+    \caption{External disturbance rejection comparison for a $+40\,\text{mN}$ downward impulse tap at $t = 100\,\text{ms}$.}
+    \label{fig:dist_cmp}
+\end{figure}
+
+% =========================================================================
+\section{Experimental Hardware Validation and Discussion}
+% =========================================================================
+To validate the calibrated behavioral model (\texttt{Maglev\_Behavioral\_PID.slx}) directly against the physical Arduino Maglev, live telemetry was logged at 50\,Hz ($20\,\text{ms}$ interval) using \texttt{adjust\_PID.py} with $K_p = 70$, $K_i = 1.0$, $K_d = 4.0$, $V_{\text{FF}} = 8.8\,\text{V}$, $\tau_f = 16\,\text{ms}$, and $\text{coilScale} = 0.43$.
+
+\subsection{Setpoint Step Validation (\texorpdfstring{$\text{SP}: 86.0 \rightarrow 81.5$}{SP: 86.0 to 81.5})}
+Figure~\ref{fig:hw_step} overlays the real hardware step response against \texttt{Maglev\_Behavioral\_PID.slx}. The simulated position tracks the real $88.0 \rightarrow 80.1$ transition with \textbf{\color{magTeal}$\text{MAE} = 0.45\,\text{counts}$ ($\text{RMSE} = 0.56\,\text{counts}$, less than one ADC bit)}, and the simulated voltage reproduces both the initial $6.5\,\text{V}$ drop and the $9.5\,\text{V}$ braking catch-pulse ($\text{MAE} = 0.44\,\text{V}$, $\text{RMSE} = 0.55\,\text{V}$).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.94\textwidth]{../report_figures/fig6_hw_step_validation.png}
+    \end{tcolorbox}
+    \caption{Experimental vs.\ Simulink validation for a real setpoint step ($\text{SP}: 86.0 \rightarrow 81.5$, $K_i=1.0$): position $\text{RMSE} = 0.56\,\text{counts}$ ($\text{MAE} = 0.45\,\text{counts}$), coil voltage $\text{RMSE} = 0.55\,\text{V}$.}
+    \label{fig:hw_step}
+\end{figure}
+
+\subsection{External Push Disturbance Validation}
+Figure~\ref{fig:hw_push} overlays the recovery after manually pushing the levitated magnet downward to $P = 64.3$ and releasing from $P = 69.3$. The model accurately captures the $0.18\,\text{s}$ rise back to $\text{SP} = 81.5$ and the $13.0\,\text{V} \rightarrow 7.6\,\text{V} \rightarrow 8.6\,\text{V}$ braking profile (\textbf{\color{magTeal}$\text{MAE} = 0.91\,\text{counts}$, $\text{RMSE} = 1.14\,\text{counts}$}, voltage $\text{MAE} = 0.73\,\text{V}$).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[colback=white, colframe=magBorder, boxrule=0.6pt, arc=4pt, top=5pt, bottom=5pt, left=5pt, right=5pt]
+        \centering
+        \includegraphics[width=0.94\textwidth]{../report_figures/fig7_hw_push_validation.png}
+    \end{tcolorbox}
+    \caption{Experimental vs.\ Simulink validation for external push disturbance recovery ($\text{SP} = 81.5$, $K_i=1.0$): position $\text{RMSE} = 1.14\,\text{counts}$ ($\text{MAE} = 0.91\,\text{counts}$).}
+    \label{fig:hw_push}
+\end{figure}
+
+\subsection{Real-World Hardware Insights and Model Limitations}
+
+\begin{insightbox}{Four Practical Hardware Phenomena Explaining Residual Model Discrepancies}
+\begin{enumerate}
+    \item \textbf{Unmodeled 3D Lateral Pendulum Mode:} Spectral (FFT) analysis of a 30\,s steady hover log identified a sharp lateral sway peak at $f_{\text{lat}} = 2.64\,\text{Hz}$ accompanied by its exact radial-symmetry second harmonic at $2f_{\text{lat}} = 5.28\,\text{Hz}$ ($\pm 0.88\,\text{counts}$ RMS). Because the Simulink model is 1-DOF vertical, it predicts the hover mean within $0.5\%$ while remaining free of lateral pendulum precession.
+    \item \textbf{Integral Gain Sensitivity on Hardware:} While high integral gain ($K_i = 120$) achieves fast zero steady-state error in an ideal linear model, on physical hardware large $K_i$ erodes the $\sim 23^\circ$ phase margin and excites low-frequency oscillations. A gentle $K_i = 1.0$ paired with $V_{\text{FF}} = 8.8\,\text{V}$ achieves stable hover, clean setpoint stepping, and robust push recovery.
+    \item \textbf{Coil Feedthrough Coupling (\texttt{coilScale}):} Over-estimating \texttt{coilScale} (e.g., $0.72$ instead of the calibrated $0.43$) creates a high-frequency positive-feedback loop that clips the derivative output at $\pm 9\,\text{V}$ and trips the safety state machine.
+    \item \textbf{Live Step-Response Spec Extraction:} Direct hardware step testing measured $\text{OS} = 22.4\%$ (matching the model's $22.7\%$ within $0.3\%$) and $T_r = 84\,\text{ms}$. Naive log-decrement damping and step-ETFE frequency-margin estimators are sensitive to the persistent $2.64\,\text{Hz}$ lateral sway and the unstable plant's $T(0)>1$ sign inversion; computing $\zeta$ from overshoot ($\zeta = 0.43$) and evaluating PM/GM from the identified transfer function $L(j\omega)$ avoids these artifacts.
+\end{enumerate}
+\end{insightbox}
+
+\end{document}
