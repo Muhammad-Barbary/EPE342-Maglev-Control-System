@@ -321,6 +321,8 @@ def build_compact_4view_svg():
 def main():
     uni_logo = img_to_data_uri(FIG_DIR / "logo_suez_uni.jpg")
     eng_logo = img_to_data_uri(FIG_DIR / "logo_suez_eng.png")
+    qr_gh = img_to_data_uri(FIG_DIR / "qr_github.png")
+    qr_gd = img_to_data_uri(FIG_DIR / "qr_drive.png")
     blk_svg = build_mini_block_diagram_svg()
     dwg_svg = build_compact_4view_svg()
 
@@ -465,7 +467,45 @@ def main():
   .col-left, .col-right {{
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 6px;
+  }}
+  .col-left {{ justify-content: space-between; }}
+  .col-right {{ justify-content: space-between; }}
+  .qr-strip {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }}
+  .qr-card {{
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 3.5px solid #0B1F4B;
+    border-radius: 5px;
+    padding: 5px 7px;
+  }}
+  .qr-card.drive {{ border-left-color: #1D4ED8; }}
+  .qr-card img {{
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 3px;
+    background: #FFFFFF;
+    padding: 2px;
+  }}
+  .qr-meta {{ font-size: 7.7px; line-height: 1.32; color: #334155; }}
+  .qr-title {{ font-size: 8.6px; font-weight: 800; color: #0B1F4B; margin-bottom: 1.5px; }}
+  .dwg-wrap {{
+    flex: 1;
+    display: flex;
+    align-items: stretch;
+  }}
+  .dwg-wrap svg {{
+    width: 100%;
+    height: 100%;
   }}
 
   .overview-card {{
@@ -690,21 +730,37 @@ def main():
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: BLOCK DIAGRAM + OPERATING HIGHLIGHTS + 4-VIEW DRAWING -->
+      <!-- RIGHT COLUMN: BLOCK DIAGRAM + OPERATING HIGHLIGHTS + QR CARDS + 4-VIEW DRAWING -->
       <div class="col-right">
         <div>
           <h2 style="margin-top:0;"><span class="sec-num">A</span> Closed-Loop Control Architecture</h2>
           {blk_svg}
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-          <div class="overview-card" style="border-left-color:#15803D; background:#F0FDF4; border-color:#BBF7D0; padding:4.5px 7px;">
+          <div class="overview-card" style="border-left-color:#15803D; background:#F0FDF4; border-color:#BBF7D0; padding:5px 7px;">
             <strong style="color:#15803D;">Startup &amp; Calibration:</strong> Common-ground 24 V COM &amp; Arduino GND → run <span class="mono">c</span> (5-pt EEPROM LUT) → press <span class="mono">r</span> to arm → raise N35 sphere until <span class="mono">P ≥ 55</span> locks hover.
           </div>
-          <div class="overview-card" style="border-left-color:#C81E1E; background:#FEF2F2; border-color:#FECACA; padding:4.5px 7px;">
+          <div class="overview-card" style="border-left-color:#C81E1E; background:#FEF2F2; border-color:#FECACA; padding:5px 7px;">
             <strong style="color:#C81E1E;">Hardware Safeguards:</strong> Auto-cutoff on drop (<span class="mono">OFF_L=8</span>, 150 ms) or stick (<span class="mono">OFF_H=SP+35</span>, 2 ms); 10 kΩ pull-down prevents boot-up coil latch; <span class="mono">Esc</span> emergency stop.
           </div>
         </div>
-        <div>
+        <div class="qr-strip">
+          <div class="qr-card">
+            <img src="{qr_gh}" alt="GitHub Repository QR">
+            <div class="qr-meta">
+              <div class="qr-title">GitHub Repository</div>
+              Firmware, Simulink <span class="mono">.slx</span> models, MATLAB scripts, Python GUI &amp; source code.
+            </div>
+          </div>
+          <div class="qr-card drive">
+            <img src="{qr_gd}" alt="Google Drive Deliverables QR">
+            <div class="qr-meta">
+              <div class="qr-title">Google Drive Deliverables</div>
+              Full 1080p narrated explainer video, technical report, datasheet &amp; voiceover script.
+            </div>
+          </div>
+        </div>
+        <div class="dwg-wrap">
           {dwg_svg}
         </div>
       </div>
